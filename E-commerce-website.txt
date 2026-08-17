@@ -1,0 +1,18 @@
+set up environment variable-
+
+python -m   venv venv
+
+.venv\Scripts\activate.ps1
+
+
+installation of django- 
+
+pip install django
+pip install djangorestframework
+pip install djangorestframework-simplejwt
+
+django-admin startproject sweepkart_backend . 
+python manage.py startapp store
+
+open the server  
+python manage.py runserver

@@ -1,0 +1,774 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweepkart - Premium E-commerce & Admin Portal</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Styling -->
+  <link rel="stylesheet" href="{% static 'store/css/styles.css' %}">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Inject Django Static Image URLs for JS Reference -->
+  <script>
+    window.STATIC_IMAGES = {
+      smartwatch: "{% static 'store/images/smartwatch.png' %}",
+      headphones: "{% static 'store/images/headphones.png' %}"
+    };
+  </script>
+</head>
+<body class="storefront-active">
+
+  <!-- App Wrapper Container -->
+  <div class="app-container">
+
+    <!-- ==================== VIEW 1: CUSTOMER STOREFRONT ==================== -->
+    <div id="storefront-view" class="animate-fade-in">
+      
+      <!-- Store Header -->
+      <header class="storefront-header">
+        <div class="store-logo">
+          <div class="logo-icon-wrapper">
+            <i data-lucide="shopping-bag" class="logo-icon"></i>
+          </div>
+          <div class="logo-text">
+            <span class="logo-brand">Sweepkart</span>
+            <span class="logo-subtitle">Modern Store</span>
+          </div>
+        </div>
+        
+        <ul class="store-nav-links">
+          <li><a href="#" class="active" id="store-link-home">Home</a></li>
+          <li><a href="#" id="store-link-shop">Explore Shop</a></li>
+          <li>
+            <a href="#" id="switch-to-admin-btn" style="color: var(--accent-primary); display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="shield-check" style="width: 18px; height: 18px;"></i>
+              <span>Admin Portal</span>
+            </a>
+          </li>
+        </ul>
+        
+        <div class="store-actions">
+          <!-- Live Store Search Bar -->
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="store-search-input" placeholder="Search catalog items...">
+          </div>
+          
+          <!-- Animated Cart Trigger -->
+          <button class="cart-button-trigger" id="cart-drawer-trigger">
+            <i data-lucide="shopping-cart"></i>
+            <span>Cart</span>
+            <span class="cart-badge" id="store-cart-badge-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Promo Banner Section -->
+      <section class="hero-banner">
+        <div class="hero-text-content">
+          <span class="hero-tagline">New Summer Drop</span>
+          <h1 class="hero-title">Sweep into Premium Pastel Savings</h1>
+          <p class="hero-description">Discover curated accessories, sleek electronics, and minimalist lifestyle furniture designed with elegance. Experience premium materials and soft aesthetics.</p>
+          <button class="btn-primary" id="hero-cta-btn">
+            <span>Explore Collection</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+        <div class="hero-graphic">
+          <div class="hero-tag-badge">Up to 40% OFF</div>
+        </div>
+      </section>
+
+      <!-- Horizontal Categories Pills Row -->
+      <section class="storefront-categories" id="storefront-categories-container">
+        <div class="category-pill active" data-category="all">All Items</div>
+        <div class="category-pill" data-category="Electronics">Electronics</div>
+        <div class="category-pill" data-category="Fashion">Fashion</div>
+        <div class="category-pill" data-category="Home & Living">Home & Living</div>
+        <div class="category-pill" data-category="Accessories">Accessories</div>
+      </section>
+
+      <!-- Catalog Products Grid -->
+      <section class="storefront-grid" id="store-catalog-grid">
+        <!-- Dynamically rendered by store.js -->
+      </section>
+
+      <!-- Slide-Out Shopping Cart Sidebar -->
+      <div class="cart-drawer" id="store-cart-drawer">
+        <div class="cart-drawer-header">
+          <h2>Shopping Cart</h2>
+          <button class="cart-drawer-close" id="close-cart-drawer">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        
+        <div class="cart-drawer-list" id="cart-items-list-container">
+          <!-- Dynamically populated cart items list -->
+        </div>
+        
+        <div class="cart-drawer-footer">
+          <div class="cart-summary-row">
+            <span>Shipping</span>
+            <span style="color: var(--success); font-weight: 800;">FREE</span>
+          </div>
+          <div class="cart-summary-row total-row">
+            <span>Subtotal</span>
+            <span id="cart-drawer-subtotal-price">$0.00</span>
+          </div>
+          <button class="btn-primary mt-sm" id="cart-checkout-btn" style="justify-content: center; width: 100%; padding: 14px;">
+            <i data-lucide="credit-card"></i>
+            <span>Proceed to Checkout</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== VIEW 2: ADMINISTRATIVE DASHBOARD ==================== -->
+    
+    <!-- Admin Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon-wrapper">
+          <i data-lucide="shopping-bag" class="logo-icon"></i>
+        </div>
+        <div class="logo-text">
+          <span class="logo-brand">Sweepkart</span>
+          <span class="logo-subtitle">Admin Panel</span>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a href="#" class="nav-link active" data-tab="dashboard">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="products">
+              <i data-lucide="package"></i>
+              <span>Products</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="orders">
+              <i data-lucide="shopping-cart"></i>
+              <span>Orders</span>
+              <span class="badge badge-rose" id="orders-badge-count">0</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="customers">
+              <i data-lucide="users"></i>
+              <span>Customers</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="settings">
+              <i data-lucide="settings"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <!-- Switch back to storefront -->
+        <button class="btn-outline" id="switch-to-store-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; border-color: var(--accent-primary); color: var(--text-primary);">
+          <i data-lucide="home" style="width: 16px; height: 16px;"></i>
+          <span>Back to Store</span>
+        </button>
+        
+        <div class="admin-profile-mini">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80" alt="Admin Avatar" class="avatar-img">
+          <div class="admin-details">
+            <span class="admin-name">Sarah Jenkins</span>
+            <span class="admin-role">Super Admin</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="header-title-container">
+            <h1 id="page-title">Dashboard Overview</h1>
+            <p id="page-subtitle" class="text-secondary">Welcome back, Sarah. Here's what's happening today.</p>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- Live Global Search inside Admin -->
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="global-search" placeholder="Quick search products, orders...">
+          </div>
+          
+          <!-- Notification Widget -->
+          <div class="notification-dropdown-wrapper">
+            <button class="icon-button notification-btn" id="notif-btn">
+              <i data-lucide="bell"></i>
+              <span class="notif-dot"></span>
+            </button>
+            
+            <div class="notif-dropdown hidden" id="notif-dropdown">
+              <div class="notif-header">
+                <h3>Notifications</h3>
+                <button class="btn-text" id="mark-all-read">Mark all read</button>
+              </div>
+              <div class="notif-list" id="notif-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Live Clock Widget -->
+          <div class="clock-widget">
+            <i data-lucide="clock" class="clock-icon"></i>
+            <span id="current-time">12:00:00 PM</span>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Content Container -->
+      <div class="content-container">
+        
+        <!-- ================= TAB: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.1s;">
+              <div class="stat-header">
+                <span class="stat-title text-secondary">Total Revenue</span>
+                <div class="stat-icon-container bg-pink-light">
+                  <i data-lucide="dollar-sign" class="text-rose"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="stat-revenue">$0.00</div>
+              <div class="stat-trend text-success">
+                <i data-lucide="trending-up"></i>
+                <span>+12.4% from last week</span>
+              </div>
+            </div>
+            
+            <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.2s;">
+              <div class="stat-header">
+                <span class="stat-title text-secondary">Total Orders</span>
+                <div class="stat-icon-container bg-lavender-light">
+                  <i data-lucide="shopping-cart" class="text-lavender"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="stat-orders">0</div>
+              <div class="stat-trend text-success">
+                <i data-lucide="trending-up"></i>
+                <span>+8.2% from last week</span>
+              </div>
+            </div>
+            
+            <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.3s;">
+              <div class="stat-header">
+                <span class="stat-title text-secondary">Active Customers</span>
+                <div class="stat-icon-container bg-pink-light">
+                  <i data-lucide="users" class="text-rose"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="stat-customers">0</div>
+              <div class="stat-trend text-success">
+                <i data-lucide="trending-up"></i>
+                <span>+5.1% from last week</span>
+              </div>
+            </div>
+            
+            <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.4s;">
+              <div class="stat-header">
+                <span class="stat-title text-secondary">Conversion Rate</span>
+                <div class="stat-icon-container bg-lavender-light">
+                  <i data-lucide="percent" class="text-lavender"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="stat-conversion">3.24%</div>
+              <div class="stat-trend text-danger">
+                <i data-lucide="trending-down"></i>
+                <span>-0.4% from last week</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Charts & Data Row -->
+          <div class="charts-row">
+            <!-- Main Chart Card -->
+            <div class="chart-card glass-card flex-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Sales Overview</h2>
+                  <span class="card-subtitle text-secondary">Monthly sales performance & orders</span>
+                </div>
+                <div class="chart-actions">
+                  <button class="btn-outline active" id="btn-chart-monthly">Monthly</button>
+                  <button class="btn-outline" id="btn-chart-weekly">Weekly</button>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="salesChart"></canvas>
+              </div>
+            </div>
+            
+            <!-- Category Distribution Chart Card -->
+            <div class="chart-card glass-card flex-1">
+              <div class="card-header">
+                <h2 class="card-title">Product Sales by Category</h2>
+                <span class="card-subtitle text-secondary">Category performance breakdown</span>
+              </div>
+              <div class="chart-wrapper doughnut-wrapper">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Recent Activity & Top Products -->
+          <div class="dashboard-details-grid">
+            <!-- Recent Orders -->
+            <div class="glass-card table-card flex-2">
+              <div class="card-header">
+                <h2 class="card-title">Recent Orders</h2>
+                <button class="btn-text" data-tab-link="orders">View all orders</button>
+              </div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-orders-tbody">
+                    <!-- Dynamic rendering -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Top Selling Products -->
+            <div class="glass-card list-card flex-1">
+              <div class="card-header">
+                <h2 class="card-title">Top Products</h2>
+                <button class="btn-text" data-tab-link="products">Manage stock</button>
+              </div>
+              <div class="top-products-list" id="top-products-list">
+                <!-- Dynamic rendering -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: PRODUCTS ================= -->
+        <section id="tab-products" class="tab-panel">
+          <div class="tab-action-bar">
+            <div class="filters-left">
+              <div class="input-with-icon">
+                <i data-lucide="search"></i>
+                <input type="text" id="product-search" placeholder="Search products...">
+              </div>
+              <select id="product-category-filter">
+                <option value="all">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Home & Living">Home & Living</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <button class="btn-primary" id="add-product-btn">
+              <i data-lucide="plus"></i>
+              <span>Add New Product</span>
+            </button>
+          </div>
+          
+          <!-- Products Grid -->
+          <div class="products-grid" id="products-grid-container">
+            <!-- Dynamic products render -->
+          </div>
+        </section>
+
+        <!-- ================= TAB: ORDERS ================= -->
+        <section id="tab-orders" class="tab-panel">
+          <div class="tab-action-bar">
+            <div class="filters-left">
+              <div class="input-with-icon">
+                <i data-lucide="search"></i>
+                <input type="text" id="order-search" placeholder="Search orders by customer or ID...">
+              </div>
+              <select id="order-status-filter">
+                <option value="all">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="glass-card table-card full-width">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Items Purchased</th>
+                    <th>Total Price</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody">
+                  <!-- Dynamic render -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: CUSTOMERS ================= -->
+        <section id="tab-customers" class="tab-panel">
+          <div class="tab-action-bar">
+            <div class="filters-left">
+              <div class="input-with-icon">
+                <i data-lucide="search"></i>
+                <input type="text" id="customer-search" placeholder="Search customers...">
+              </div>
+            </div>
+          </div>
+          
+          <div class="glass-card table-card full-width">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Email Address</th>
+                    <th>Orders Placed</th>
+                    <th>Total Spent</th>
+                    <th>Join Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody">
+                  <!-- Dynamic render -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: SETTINGS ================= -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="settings-grid">
+            
+            <!-- General Shop Info -->
+            <div class="glass-card settings-card animate-fade-in" style="animation-delay: 0.1s;">
+              <div class="card-header">
+                <h2 class="card-title">Shop Details</h2>
+                <span class="card-subtitle text-secondary">General configurations for the Sweepkart store</span>
+              </div>
+              <form id="settings-general-form" class="settings-form">
+                <div class="form-group">
+                  <label for="shop-name">Store Name</label>
+                  <input type="text" id="shop-name" value="Sweepkart" required>
+                </div>
+                <div class="form-group">
+                  <label for="shop-currency">Default Currency</label>
+                  <select id="shop-currency">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="INR">INR (₹)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="support-email">Support Email</label>
+                  <input type="email" id="support-email" value="support@sweepkart.com" required>
+                </div>
+                <div class="form-group">
+                  <label for="shop-status">Shop Status</label>
+                  <div class="toggle-switch-container">
+                    <input type="checkbox" id="shop-status" checked>
+                    <label for="shop-status" class="toggle-slider"></label>
+                    <span class="toggle-label text-secondary">Storefront Active</span>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Changes</button>
+              </form>
+            </div>
+            
+            <!-- Dashboard Accent Selector & Theme -->
+            <div class="glass-card settings-card animate-fade-in" style="animation-delay: 0.2s;">
+              <div class="card-header">
+                <h2 class="card-title">Aesthetics & Customization</h2>
+                <span class="card-subtitle text-secondary">Adjust accent color palette for the dashboard</span>
+              </div>
+              <div class="accent-selector-container">
+                <p class="text-secondary">Current Background Theme: <strong>Light Pink & Lavender Pastel</strong></p>
+                <div class="form-group">
+                  <label>Select Accent Colors Highlight</label>
+                  <div class="color-accents-grid">
+                    <button class="color-accent-btn active" data-accent="rose" style="background: linear-gradient(135deg, #f43f5e, #fb7185);"></button>
+                    <button class="color-accent-btn" data-accent="violet" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);"></button>
+                    <button class="color-accent-btn" data-accent="pink" style="background: linear-gradient(135deg, #ec4899, #f472b6);"></button>
+                    <button class="color-accent-btn" data-accent="lavender" style="background: linear-gradient(135deg, #818cf8, #c7d2fe);"></button>
+                  </div>
+                </div>
+                
+                <div class="form-group mt-lg">
+                  <label>Sample Layout Card Preview</label>
+                  <div class="glass-card stat-card sample-preview-card mt-sm">
+                    <div class="stat-header">
+                      <span class="stat-title text-secondary">Sales Speed</span>
+                      <div class="stat-icon-container bg-pink-light sample-icon-container">
+                        <i data-lucide="zap" class="text-rose sample-accent-icon"></i>
+                      </div>
+                    </div>
+                    <div class="stat-value">High</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Admin Accounts -->
+            <div class="glass-card settings-card animate-fade-in full-width" style="animation-delay: 0.3s;">
+              <div class="card-header">
+                <h2 class="card-title">Admin Management</h2>
+                <span class="card-subtitle text-secondary">View and invite administrator roles</span>
+              </div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Administrator</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Last Login</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" alt="Sarah">
+                          <span>Sarah Jenkins</span>
+                        </div>
+                      </td>
+                      <td>sarah@sweepkart.com</td>
+                      <td><span class="badge badge-rose">Super Admin</span></td>
+                      <td>Just now</td>
+                      <td><span class="badge badge-success">Online</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80" alt="John">
+                          <span>John Doe</span>
+                        </div>
+                      </td>
+                      <td>john.doe@sweepkart.com</td>
+                      <td><span class="badge badge-lavender">Manager</span></td>
+                      <td>2 hours ago</td>
+                      <td><span class="badge badge-success">Online</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+
+      </div>
+    </main>
+    
+  </div>
+
+  <!-- ================= MODALS & POPUPS ================= -->
+  
+  <!-- Add/Edit Product Modal (Admin) -->
+  <div class="modal-overlay hidden" id="product-modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Add New Product</h2>
+        <button class="icon-button" id="close-product-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        <div class="form-group">
+          <label for="p-name">Product Name</label>
+          <input type="text" id="p-name" placeholder="e.g. Sweepkart Cushy Slides" required>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="p-category">Category</label>
+            <select id="p-category" required>
+              <option value="Electronics">Electronics</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Home & Living">Home & Living</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="p-price">Price ($)</label>
+            <input type="number" id="p-price" step="0.01" min="0" placeholder="99.99" required>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="p-stock">Stock Quantity</label>
+            <input type="number" id="p-stock" min="0" placeholder="100" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="p-image-select">Product Image Template</label>
+            <select id="p-image-select">
+              <option value="assets/smartwatch.png">Premium Smartwatch (Pastel Lavender)</option>
+              <option value="assets/headphones.png">Wireless Headphones (Pastel Pink)</option>
+              <option value="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&h=300&q=80">Sleek Red Sneakers</option>
+              <option value="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&h=300&q=80">Classic Wooden Watch</option>
+              <option value="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=300&h=300&q=80">Pastel Cotton Hoodie</option>
+              <option value="https://images.unsplash.com/photo-1583922606661-0822ed0bd916?auto=format&fit=crop&w=300&h=300&q=80">Lavender Scented Candle</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" id="cancel-product-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="save-product-btn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Details Modal (Admin) -->
+  <div class="modal-overlay hidden" id="order-modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2 id="order-modal-title">Order Details: #SW-1024</h2>
+        <button class="icon-button" id="close-order-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="order-modal-body">
+        <div class="order-details-meta">
+          <div>
+            <strong>Customer:</strong> <span id="om-customer">Jane Smith</span>
+          </div>
+          <div>
+            <strong>Date:</strong> <span id="om-date">2026-08-16</span>
+          </div>
+        </div>
+        
+        <div class="order-items-list-container">
+          <h3>Items</h3>
+          <ul class="order-items-list" id="om-items-list">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+        
+        <div class="order-total-price">
+          Total: <span id="om-total">$0.00</span>
+        </div>
+        
+        <div class="order-status-update">
+          <label for="om-status-select">Change Order Status:</label>
+          <select id="om-status-select">
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="close-order-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Checkout Simulation Modal (Storefront) -->
+  <div class="modal-overlay hidden" id="checkout-modal">
+    <div class="modal-content glass-card" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2>Simulate Secure Checkout</h2>
+        <button class="icon-button" id="close-checkout-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="checkout-form">
+        <div class="form-group">
+          <label for="c-name">Full Name</label>
+          <input type="text" id="c-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="c-email">Email Address</label>
+          <input type="email" id="c-email" placeholder="john.doe@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="c-address">Shipping Address</label>
+          <input type="text" id="c-address" placeholder="123 Main St, New York, NY" required>
+        </div>
+        
+        <div style="background: rgba(255,255,255,0.4); padding: 14px; border-radius: var(--radius-md); margin-top: 18px; margin-bottom: 8px;">
+          <div class="cart-summary-row" style="margin-bottom: 6px;">
+            <span>Order Value</span>
+            <span id="checkout-order-total">$0.00</span>
+          </div>
+          <div class="cart-summary-row" style="font-size: 0.8rem; color: var(--text-secondary);">
+            <span>Payment Method</span>
+            <span>Simulated Instant Pay (Demo)</span>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" id="cancel-checkout-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="submit-checkout-btn">
+            <i data-lucide="check-circle"></i>
+            <span>Place Order</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Unified JavaScript Logic -->
+  <script src="{% static 'store/js/store.js' %}"></script>
+</body>
+</html>
