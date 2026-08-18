@@ -105,34 +105,6 @@
         <!-- Dynamically rendered by store.js -->
       </section>
 
-      <!-- Slide-Out Shopping Cart Sidebar -->
-      <div class="cart-drawer" id="store-cart-drawer">
-        <div class="cart-drawer-header">
-          <h2>Shopping Cart</h2>
-          <button class="cart-drawer-close" id="close-cart-drawer">
-            <i data-lucide="x"></i>
-          </button>
-        </div>
-        
-        <div class="cart-drawer-list" id="cart-items-list-container">
-          <!-- Dynamically populated cart items list -->
-        </div>
-        
-        <div class="cart-drawer-footer">
-          <div class="cart-summary-row">
-            <span>Shipping</span>
-            <span style="color: var(--success); font-weight: 800;">FREE</span>
-          </div>
-          <div class="cart-summary-row total-row">
-            <span>Subtotal</span>
-            <span id="cart-drawer-subtotal-price">$0.00</span>
-          </div>
-          <button class="btn-primary mt-sm" id="cart-checkout-btn" style="justify-content: center; width: 100%; padding: 14px;">
-            <i data-lucide="credit-card"></i>
-            <span>Proceed to Checkout</span>
-          </button>
-        </div>
-      </div>
 
     </div>
 
@@ -720,6 +692,35 @@
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="close-order-btn">Done</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Slide-Out Shopping Cart Sidebar -->
+  <div class="cart-drawer" id="store-cart-drawer">
+    <div class="cart-drawer-header">
+      <h2>Shopping Cart</h2>
+      <button class="cart-drawer-close" id="close-cart-drawer">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    
+    <div class="cart-drawer-list" id="cart-items-list-container">
+      <!-- Dynamically populated cart items list -->
+    </div>
+    
+    <div class="cart-drawer-footer">
+      <div class="cart-summary-row">
+        <span>Shipping</span>
+        <span style="color: var(--success); font-weight: 800;">FREE</span>
+      </div>
+      <div class="cart-summary-row total-row">
+        <span>Subtotal</span>
+        <span id="cart-drawer-subtotal-price">$0.00</span>
+      </div>
+      <button class="btn-primary mt-sm" id="cart-checkout-btn" style="justify-content: center; width: 100%; padding: 14px;">
+        <i data-lucide="credit-card"></i>
+        <span>Proceed to Checkout</span>
+      </button>
     </div>
   </div>
 

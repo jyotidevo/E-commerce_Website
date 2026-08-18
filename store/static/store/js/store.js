@@ -223,14 +223,29 @@ function initStorefrontCart() {
   const close = document.getElementById("close-cart-drawer");
   const drawer = document.getElementById("store-cart-drawer");
   
+  let overlay = document.getElementById("cart-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "cart-overlay";
+    overlay.className = "cart-overlay hidden";
+    document.body.appendChild(overlay);
+  }
+  
   trigger.addEventListener("click", () => {
     drawer.classList.add("active");
+    overlay.classList.remove("hidden");
+    setTimeout(() => overlay.classList.add("active"), 10);
     renderCart();
   });
   
-  close.addEventListener("click", () => {
+  const hideCart = () => {
     drawer.classList.remove("active");
-  });
+    overlay.classList.remove("active");
+    setTimeout(() => overlay.classList.add("hidden"), 350);
+  };
+  
+  close.addEventListener("click", hideCart);
+  overlay.addEventListener("click", hideCart);
   
   // Expose triggers
   window.triggerAddToCart = function(id) {
@@ -443,6 +458,11 @@ function initStorefrontCheckout() {
     // Close forms
     hideModal();
     document.getElementById("store-cart-drawer").classList.remove("active");
+    const overlay = document.getElementById("cart-overlay");
+    if (overlay) {
+      overlay.classList.remove("active");
+      overlay.classList.add("hidden");
+    }
     form.reset();
     
     // Alert customer

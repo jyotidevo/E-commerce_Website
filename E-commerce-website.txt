@@ -2,7 +2,7 @@ set up environment variable-
 
 python -m   venv venv
 
-.venv\Scripts\activate.ps1
+.\venv\Scripts\Activate.ps1
 
 
 installation of django- 
